@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Lintasan Setia — Enterprise Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   LINTASAN SETIA — DESIGN TOKENS (Unified Codebase)
+   ============================================================ */
+:root{
+  --corporate-base:#316238;   
+  --corporate-base-dk:#274e2c;
+  --clean-base:#FFFFFF;
+  --action:#EEB902;           
+  --action-ink:#3a2c00;
+  --canvas:#EEF4F8;           
+  --accent-dark:#203A26;      
+  --muted:#5C6B73;            
+  --safe:#1E7B1E;
+  --safe-tint:#e6f3e6;
+  --alert:#D95D39;
+  --alert-tint:#fbe9e3;
+  --line:#dde6ea;
+  --shadow-1: 0 1px 2px rgba(32,58,38,0.06), 0 2px 8px rgba(32,58,38,0.06);
+  --shadow-2: 0 8px 28px rgba(32,58,38,0.16);
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:10px;
+  --font-display:'Sora', sans-serif;
+  --font-body:'Inter', sans-serif;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--corporate-base-dk);
+  color:var(--accent-dark);
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button{font-family:inherit; -webkit-appearance:none; appearance:none; border:none; background:none; cursor:pointer;}
+input,textarea,select{font-family:inherit;}
+a{color:inherit;}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+
+.frame{
+  max-width:430px;
+  margin:0 auto;
+  min-height:100vh;
+  background:var(--canvas);
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+@media (min-width:431px){
+  body{padding:28px 0;}
+  .frame{min-height:calc(100vh - 56px); border-radius:32px; box-shadow:var(--shadow-2);}
+}
+
+.view{display:none; flex-direction:column; flex:1; min-height:0;}
+.view.active{display:flex;}
+
+/* ============================================================
+   SPLASH
+   ============================================================ */
+#splash{
+  position:absolute; inset:0; z-index:50;
+  background:var(--corporate-base);
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  gap:18px;
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#splash.hide{opacity:0; visibility:hidden; pointer-events:none;}
+.splash-mark{
+  width:88px; height:88px; border-radius:50%;
+  border:3px solid rgba(255,255,255,0.9);
+  display:flex; align-items:center; justify-content:center;
+  animation:pulse-ring 2.2s ease-in-out infinite;
+}
+.splash-mark svg{width:44px; height:44px;}
+.splash-word{color:#fff; font-family:var(--font-display); font-weight:700; font-size:20px; letter-spacing:0.01em;}
+@keyframes pulse-ring{
+  0%,100%{ box-shadow:0 0 0 0 rgba(255,255,255,0.25); }
+  50%{ box-shadow:0 0 0 10px rgba(255,255,255,0); }
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+#login-view{
+  background:var(--canvas);
+  padding:56px 28px 32px;
+  justify-content:flex-start;
+  gap:0;
+}
+.login-brand{display:flex; flex-direction:column; align-items:center; gap:14px; margin-bottom:44px;}
+.brand-badge{
+  width:64px; height:64px; border-radius:50%;
+  background:var(--corporate-base);
+  display:flex; align-items:center; justify-content:center;
+}
+.brand-badge svg{width:32px; height:32px;}
+.brand-title{font-family:var(--font-display); font-weight:800; font-size:17px; text-align:center; line-height:1.35; color:var(--corporate-base);}
+.brand-sub{font-size:11px; letter-spacing:0.14em; color:var(--muted); text-transform:uppercase; margin-top:2px;}
+
+.field{margin-bottom:18px;}
+.field label{display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px;}
+.field input{
+  width:100%; padding:13px 14px; border-radius:var(--radius-sm);
+  border:1.5px solid var(--line); background:var(--clean-base);
+  font-size:14.5px; color:var(--accent-dark); outline:none;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.field input:focus{border-color:var(--corporate-base); box-shadow:0 0 0 3px rgba(49,98,56,0.12);}
+.field-pw{position:relative;}
+.field-pw button{position:absolute; right:12px; top:38px; font-size:12px; font-weight:600; color:var(--corporate-base);}
+.remember{display:flex; align-items:center; gap:8px; margin:4px 0 26px; font-size:13px; color:var(--muted);}
+.remember input{width:18px; height:18px; accent-color:var(--corporate-base);}
+
+.checkbox-row{
+  display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:13px; font-weight:600; color:var(--accent-dark);
+}
+.checkbox-row input{width:18px; height:18px; accent-color:var(--corporate-base);}
+
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding:12px 20px; border-radius:var(--radius-sm);
+  font-weight:700; font-size:14.5px; letter-spacing:0.01em;
+  transition:transform .12s ease, filter .12s ease, box-shadow .12s ease;
+}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:var(--corporate-base); color:#fff; box-shadow:var(--shadow-1);}
+.btn-primary:hover{filter:brightness(1.06);}
+.btn-cta{background:var(--action); color:var(--action-ink); box-shadow:0 4px 14px rgba(238,185,2,0.4);}
+.btn-cta:hover{filter:brightness(1.03);}
+.btn-cta:disabled{opacity:0.5; box-shadow:none; cursor:not-allowed;}
+.btn-ghost{background:transparent; color:var(--corporate-base); border:1.5px solid var(--line);}
+.btn-approve{background:var(--safe); color:#fff;}
+.btn-reject{background:var(--alert); color:#fff;}
+.btn-block{width:100%;}
+
+.login-footnote{margin-top:auto; padding-top:24px; text-align:center; font-size:11px; color:var(--muted); line-height:1.5;}
+.login-footnote a{text-decoration:underline; color:var(--muted);}
+
+/* ============================================================
+   APP LAYOUT FRAMEWORK
+   ============================================================ */
+#app-view{padding:0;}
+.app-scroll{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:96px;}
+.app-scroll::-webkit-scrollbar{width:0;}
+
+.topbar{
+  background:var(--corporate-base);
+  color:#fff;
+  padding:18px 20px 22px;
+  border-radius:0 0 22px 22px;
+  position:relative;
+  z-index:2;
+}
+.topbar-row{display:flex; align-items:flex-start; justify-content:space-between;}
+.topbar-greet-label{font-size:12.5px; opacity:0.8; font-weight:500;}
+.topbar-greet-name{font-family:var(--font-display); font-weight:700; font-size:21px; margin-top:2px;}
+.icon-btn{
+  width:40px; height:40px; min-width:44px; min-height:44px;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:12px; background:rgba(255,255,255,0.14); color:#fff;
+  transition:background .15s ease;
+}
+.icon-btn:hover{background:rgba(255,255,255,0.22);}
+.icon-btn svg{width:20px; height:20px;}
+.back-btn{background:transparent; color:var(--corporate-base); width:36px; height:36px;}
+
+.pageheader{
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--corporate-base); color:#fff;
+  padding:16px 16px 20px; border-radius:0 0 22px 22px;
+}
+.pageheader h1{font-family:var(--font-display); font-size:16.5px; font-weight:700; margin:0;}
+.pageheader .icon-btn{background:rgba(255,255,255,0.14); color:#fff;}
+.pageheader .spacer{width:36px;}
+
+/* ============================================================
+   CONTENT SECTIONS
+   ============================================================ */
+.section{padding:18px 20px 4px;}
+.section-title-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.section-title{font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--accent-dark);}
+.viewall{font-size:12px; font-weight:600; color:var(--corporate-base); display:flex; align-items:center; gap:2px;}
+
+/* Quick actions */
+.quick-actions{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+.quick-action{
+  background:var(--clean-base); border-radius:var(--radius-md);
+  padding:14px 6px 10px; display:flex; flex-direction:column; align-items:center; gap:8px;
+  box-shadow:var(--shadow-1); min-height:44px;
+  transition:transform .12s ease;
+}
+.quick-action:active{transform:scale(0.96);}
+.quick-action .qa-icon{
+  width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+  background:var(--canvas);
+}
+.quick-action .qa-icon svg{width:19px; height:19px; color:var(--corporate-base);}
+.quick-action span{font-size:10.5px; font-weight:600; color:var(--accent-dark); text-align:center; line-height:1.25;}
+
+.card{background:var(--clean-base); border-radius:var(--radius-lg); box-shadow:var(--shadow-1); padding:16px; margin-bottom:16px;}
+.card-dark{background:var(--accent-dark); color:#fff;}
+
+/* Leave balance grid */
+.balance-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.balance-cell{text-align:center; padding:6px 2px;}
+.balance-num{font-family:var(--font-display); font-size:20px; font-weight:800; color:#fff;}
+.balance-label{font-size:9.5px; color:rgba(255,255,255,0.72); margin-top:2px; font-weight:600; text-transform:uppercase; letter-spacing:0.02em;}
+.balance-grid .balance-cell:not(:last-child){border-right:1px solid rgba(255,255,255,0.14);}
+
+/* Claims summary */
+.stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.stat-cell{text-align:center; padding:4px 2px;}
+.stat-label{font-size:9.5px; color:rgba(255,255,255,0.68); font-weight:700; text-transform:uppercase; letter-spacing:0.02em;}
+.stat-num{font-family:var(--font-display); font-size:14px; font-weight:700; color:#fff; margin-top:4px;}
+.stat-cell:not(:last-child){border-right:1px solid rgba(255,255,255,0.14);}
+
+/* Calendar preview */
+.cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+.cal-head .month{font-weight:700; font-size:13px;}
+.cal-nav{display:flex; gap:4px;}
+.cal-nav button{width:26px; height:26px; border-radius:8px; background:var(--canvas); color:var(--corporate-base); display:flex; align-items:center; justify-content:center;}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; font-size:10.5px;}
+.cal-dow{text-align:center; color:var(--muted); font-weight:700; padding-bottom:4px;}
+.cal-day{aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--accent-dark); position:relative;}
+.cal-day.today{background:var(--action); font-weight:800; color:var(--action-ink);}
+.cal-day.has-shift::after{content:''; position:absolute; bottom:3px; width:4px; height:4px; border-radius:50%; background:var(--corporate-base);}
+.cal-day.muted{color:#c3ccd0;}
+
+/* Generic list row */
+.list-row{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 0; border-bottom:1px solid var(--line);
+}
+.list-row:last-child{border-bottom:none;}
+.lr-main{display:flex; flex-direction:column; gap:3px; min-width:0;}
+.lr-title{font-size:13.5px; font-weight:700; color:var(--accent-dark);}
+.lr-sub{font-size:11.5px; color:var(--muted);}
+.lr-right{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+.lr-amount{font-size:13px; font-weight:700; color:var(--accent-dark);}
+
+.pill{
+  font-size:10px; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap;
+  text-transform:capitalize;
+}
+.pill-pending{background:var(--alert-tint); color:var(--alert);}
+.pill-approved{background:var(--safe-tint); color:var(--safe);}
+.pill-paid{background:var(--safe-tint); color:var(--safe);}
+.pill-rejected{background:#fbe3e3; color:#c1432e;}
+
+.empty-state{padding:34px 16px; text-align:center; color:var(--muted);}
+.empty-state svg{width:40px; height:40px; color:var(--line); margin-bottom:10px;}
+.empty-state p{font-size:12.5px; margin:0;}
+
+/* Filters row */
+.filters-row{display:flex; gap:8px; margin-bottom:12px;}
+.filters-row select{
+  flex:1; min-width:0; padding:9px 10px; border-radius:var(--radius-sm); border:1.5px solid var(--line);
+  background:var(--clean-base); font-size:12px; color:var(--accent-dark); font-weight:600;
+}
+.daterange-row{display:flex; align-items:center; gap:8px; margin-bottom:14px;}
+.daterange-row input{
+  flex:1; min-width:0; padding:9px 10px; border-radius:var(--radius-sm); border:1.5px solid var(--line);
+  background:var(--clean-base); font-size:12px; color:var(--accent-dark);
+}
+.daterange-row span{font-size:11px; color:var(--muted);}
+
+.fab-request{
+  position:sticky; bottom:16px; margin:18px 20px 0; z-index:5;
+}
+
+/* ============================================================
+   LEAVE OVERLAP SYSTEM UX COMPONENT
+   ============================================================ */
+.overlap-warning-box {
+  background: var(--alert-tint);
+  border: 1.5px solid var(--alert);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.overlap-header-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--alert);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+}
+.overlap-item {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #5c2c1e;
+  padding-left: 20px;
+  position: relative;
+}
+.overlap-item::before {
+  content: "•";
+  position: absolute;
+  left: 6px;
+  color: var(--alert);
+}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottomnav{
+  position:absolute; left:0; right:0; bottom:0; z-index:20;
+  background:var(--accent-dark);
+  display:flex; align-items:center; justify-style:space-around; justify-content:space-around;
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+}
+.nav-item{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  min-width:44px; min-height:44px; justify-content:center;
+  color:rgba(255,255,255,0.55); font-size:9.5px; font-weight:600;
+  padding:2px 10px; border-radius:12px; transition:color .15s ease;
+}
+.nav-item svg{width:20px; height:20px;}
+.nav-item.active{color:var(--action);}
+
+/* ============================================================
+   SIDE MENU OVERLAY
+   ============================================================ */
+.overlay-scrim{
+  position:absolute; inset:0; background:rgba(15,26,18,0.45); z-index:30;
+  opacity:0; pointer-events:none; transition:opacity .25s ease;
+}
+.overlay-scrim.show{opacity:1; pointer-events:auto;}
+
+#menu-panel{
+  position:absolute; top:0; right:0; bottom:0; width:78%; max-width:320px;
+  background:var(--clean-base); z-index:31;
+  transform:translateX(100%); transition:transform .28s cubic-bezier(.2,.8,.3,1);
+  display:flex; flex-direction:column; box-shadow:-8px 0 24px rgba(0,0,0,0.12);
+}
+#menu-panel.show{transform:translateX(0);}
+.menu-header{
+  background:var(--corporate-base); color:#fff; padding:24px 20px 20px;
+  display:flex; align-items:center; gap:12px;
+}
+.menu-avatar{width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700;}
+.menu-header .mh-name{font-weight:700; font-size:15px;}
+.menu-header .mh-mail{font-size:11.5px; opacity:0.78;}
+.menu-list{padding:10px 8px;}
+.menu-list button{
+  width:100%; display:flex; align-items:center; gap:12px; padding:14px 12px; min-height:44px;
+  border-radius:var(--radius-sm); font-size:14px; font-weight:600; color:var(--accent-dark);
+  text-align:left;
+}
+.menu-list button:hover{background:var(--canvas);}
+.menu-list button svg{width:19px; height:19px; color:var(--muted);}
+.menu-list button.logout{color:var(--alert); margin-top:6px; border-top:1px solid var(--line); border-radius:0; padding-top:16px;}
+.menu-list button.logout svg{color:var(--alert);}
+.menu-badge{
+  margin-left:auto; background:var(--alert); color:#fff; font-size:10px; font-weight:800;
+  min-width:18px; height:18px; border-radius:9px; display:flex; align-items:center; justify-content:center; padding:0 5px;
+}
+
+/* ============================================================
+   DRAWERS (bottom sheets)
+   ============================================================ */
+.drawer{
+  position:absolute; left:0; right:0; bottom:0; z-index:40;
+  max-height:92%; background:var(--canvas);
+  border-radius:22px 22px 0 0;
+  transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.8,.3,1);
+  display:flex; flex-direction:column;
+  box-shadow:0 -8px 24px rgba(0,0,0,0.14);
+}
+.drawer.show{transform:translateY(0);}
+.drawer-header{
+  display:flex; align-items:center; gap:12px;
+  padding:16px 16px 14px; background:var(--clean-base);
+  border-radius:22px 22px 0 0; border-bottom:1px solid var(--line);
+}
+.drawer-header h2{font-family:var(--font-display); font-size:15.5px; font-weight:700; margin:0; flex:1;}
+.drawer-body{padding:18px 20px 6px; overflow-y:auto; flex:1;}
+.drawer-footer{
+  padding:14px 20px calc(16px + env(safe-area-inset-bottom));
+  background:var(--clean-base); border-top:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+}
+.drawer-footer.split .btn{flex:1;}
+.summary-block .sb-num{font-family:var(--font-display); font-size:19px; font-weight:800; color:var(--accent-dark);}
+.summary-block .sb-label{font-size:10.5px; color:var(--muted); font-weight:600;}
+
+.type-tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px;}
+.type-tab{
+  background:var(--clean-base); border:1.5px solid var(--line); border-radius:var(--radius-md);
+  padding:12px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:6px;
+  min-height:44px; transition:border-color .15s ease, background .15s ease;
+}
+.type-tab svg{width:18px; height:18px; color:var(--muted);}
+.type-tab span{font-size:10px; font-weight:700; color:var(--muted);}
+.type-tab.active{border-color:var(--corporate-base); background:var(--safe-tint);}
+.type-tab.active svg, .type-tab.active span{color:var(--corporate-base);}
+
+.field-lg label{display:block; font-size:12px; font-weight:700; color:var(--accent-dark); margin-bottom:7px;}
+.field-lg{margin-bottom:16px;}
+.field-lg input[type="date"], .field-lg input[type="text"], .field-lg input[type="number"], .field-lg select, .field-lg textarea{
+  width:100%; padding:12px 13px; border-radius:var(--radius-sm); border:1.5px solid var(--line);
+  background:var(--clean-base); font-size:13.5px; color:var(--accent-dark); outline:none; resize:none;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.field-lg input:focus, .field-lg select:focus, .field-lg textarea:focus{border-color:var(--corporate-base); box-shadow:0 0 0 3px rgba(49,98,56,0.12);}
+.field-lg textarea{min-height:80px; font-family:inherit;}
+.field-row{display:flex; gap:10px;}
+.field-row .field-lg{flex:1;}
+.readonly-field{
+  padding:12px 13px; border-radius:var(--radius-sm); background:var(--canvas); border:1.5px solid var(--line);
+  font-size:13.5px; font-weight:700; color:var(--accent-dark);
+}
+
+.upload-box{
+  border:1.5px dashed var(--line); border-radius:var(--radius-md); background:var(--clean-base);
+  min-height:110px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  color:var(--muted); font-size:12px; font-weight:600; cursor:pointer; overflow:hidden; position:relative;
+}
+.upload-box svg{width:24px; height:24px; color:var(--muted);}
+.upload-box.has-file{border-style:solid; padding:0;}
+.upload-box img{width:100%; height:130px; object-fit:cover;}
+.upload-box input[type=file]{position:absolute; inset:0; opacity:0; cursor:pointer;}
+.upload-filename{font-size:11px; padding:8px 10px; color:var(--accent-dark); font-weight:600; word-break:break-all;}
+
+#toast{
+  position:absolute; left:20px; right:20px; bottom:96px; z-index:60;
+  background:var(--accent-dark); color:#fff; padding:13px 16px; border-radius:var(--radius-sm);
+  font-size:13px; font-weight:600; display:flex; align-items:center; gap:10px;
+  transform:translateY(20px); opacity:0; pointer-events:none;
+  transition:transform .25s ease, opacity .25s ease;
+  box-shadow:var(--shadow-2);
+}
+#toast.show{transform:translateY(0); opacity:1;}
+#toast svg{width:18px; height:18px; color:var(--action); flex-shrink:0;}
+
+.inbox-row{display:flex; gap:12px; align-items:flex-start; padding:14px 20px; border-bottom:1px solid var(--line);}
+.inbox-dot{width:9px; height:9px; border-radius:50%; margin-top:5px; flex-shrink:0;}
+.inbox-dot.unread{background:var(--alert);}
+.inbox-dot.read{background:var(--line);}
+.inbox-text p{margin:0; font-size:13.5px; color:var(--accent-dark); line-height:1.4;}
+.inbox-text p b{font-weight:700;}
+.inbox-time{font-size:11px; color:var(--muted); margin-top:3px;}
+
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+
+  <div id="splash">
+    <div class="splash-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 17l5-11 5 11M6 13h6M14 17l3-7 3 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="splash-word">Lintasan Setia</div>
+  </div>
+
+  <div class="view" id="login-view">
+    <div class="login-brand">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 17l5-11 5 11M6 13h6M14 17l3-7 3 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">LINTASAN SETIA<br>INTERNAL PORTAL</div>
+      </div>
+    </div>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-user">Log in</label>
+        <input id="login-user" type="text" placeholder="ceo or worker" autocomplete="username" required>
+      </div>
+      <div class="field field-pw">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button type="button" id="pw-toggle">Show</button>
+      </div>
+      <label class="remember"><input type="checkbox" checked> Keep me logged in</label>
+      <button type="submit" class="btn btn-primary btn-block" id="login-submit">Log in</button>
+      <p id="login-error" style="color:var(--alert); font-size:12px; margin-top:12px; display:none;"></p>
+    </form>
+    <div class="login-footnote">💡 Sign in using your registered employee credentials.</div>
+  </div>
+
+  <div class="view" id="app-view">
+    <div class="app-scroll" id="app-scroll">
+
+      <section class="view active" id="view-home" data-view>
+        <div class="topbar">
+          <div class="topbar-row">
+            <div>
+              <div class="topbar-greet-label" id="user-role-badge">Workspace</div>
+              <div class="topbar-greet-name" id="home-username">—</div>
+            </div>
+            <button class="icon-btn" id="open-menu-btn" aria-label="Open menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="ceo-home-modules" class="hidden">
+          <div class="section">
+            <div class="section-title-row"><span class="section-title">Schedule Intersections</span></div>
+            <div id="ceo-overlap-container"></div>
+          </div>
+
+          <div class="section">
+            <div class="section-title-row">
+              <span class="section-title">Pending Employee Leaves</span>
+              <button class="viewall" data-goto="view-leave-history">Review All ›</button>
+            </div>
+            <div class="card" id="home-pending-leave-ceo"></div>
+          </div>
+
+          <div class="section">
+            <div class="section-title-row">
+              <span class="section-title">Pending Employee Claims</span>
+              <button class="viewall" data-goto="view-claims">Review All ›</button>
+            </div>
+            <div class="card" id="home-pending-claims-ceo"></div>
+          </div>
+        </div>
+
+        <div id="worker-home-modules" class="hidden">
+          <div class="section">
+            <div class="section-title-row"><span class="section-title">Quick Actions</span></div>
+            <div class="quick-actions">
+              <button class="quick-action" data-open-drawer="claim-drawer">
+                <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+                <span>Submit Claim</span>
+              </button>
+              <button class="quick-action" data-open-drawer="leave-drawer">
+                <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                <span>Request Leave</span>
+              </button>
+              <button class="quick-action" data-goto="view-inbox">
+                <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg></span>
+                <span>Inbox</span>
+              </button>
+              <button class="quick-action" data-goto="view-claims">
+                <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+                <span>History</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title-row">
+              <span class="section-title">Your Leave Balance</span>
+              <button class="viewall" data-goto="view-leave-history">View All ›</button>
+            </div>
+            <div class="card card-dark">
+              <div class="balance-grid" id="home-balance-grid"></div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title-row">
+              <span class="section-title">Claims Summary</span>
+              <button class="viewall" data-goto="view-claims">View All ›</button>
+            </div>
+            <div class="card card-dark">
+              <div class="stat-grid" id="home-claims-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title-row">
+            <span class="section-title">Operational Calendar</span>
+            <button class="viewall" data-goto="view-leave-history">View All ›</button>
+          </div>
+          <div class="card">
+            <div class="cal-head">
+              <span class="month">July 2026</span>
+              <div class="cal-nav"><button aria-label="Previous month">‹</button><button aria-label="Next month">›</button></div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-staff" data-view>
+        <div class="pageheader">
+          <button class="icon-btn back-btn" data-goto="view-home" style="background:rgba(255,255,255,.14); color:#fff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>Account Management</h1>
+          <span class="spacer"></span>
+        </div>
+
+        <div class="section">
+          <div class="section-title-row"><span class="section-title">➕ Register New Employee Account</span></div>
+          <div class="card">
+            <form id="create-user-form">
+              <div class="field-lg">
+                <label for="new-full-name">Full Name</label>
+                <input type="text" id="new-full-name" placeholder="e.g. Tan Ah Kow" required>
+              </div>
+              <div class="field-lg">
+                <label for="new-phone-number">Phone Number / Login ID</label>
+                <input type="text" id="new-phone-number" placeholder="e.g. 0129876543" required>
+              </div>
+              <div class="field-lg">
+                <label for="new-password">Password</label>
+                <input type="password" id="new-password" placeholder="Enter a strong password" required>
+              </div>
+              <div class="checkbox-row">
+                <input type="checkbox" id="new-is-admin">
+                <label for="new-is-admin">Grant Administrative / CEO Privileges</label>
+              </div>
+
+              <div class="checkbox-row">
+                <input type="checkbox" id="new-has-crane-license">
+                <label for="new-has-crane-license">Holds Heavy Crane Operator License</label>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">Create Account in Database</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-inbox" data-view>
+        <div class="pageheader">
+          <button class="icon-btn back-btn" data-goto="view-home" style="background:rgba(255,255,255,.14); color:#fff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>Inbox</h1>
+          <span class="spacer"></span>
+        </div>
+        <div id="inbox-list"></div>
+      </section>
+
+      <section class="view" id="view-leave-history" data-view>
+        <div class="pageheader">
+          <button class="icon-btn back-btn" data-goto="view-home" style="background:rgba(255,255,255,.14); color:#fff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1 id="leave-view-title">Leave Log</h1>
+          <button class="icon-btn role-worker-only" data-open-drawer="leave-drawer" style="background:rgba(255,255,255,.14); color:#fff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <span class="spacer role-ceo-only hidden"></span>
+        </div>
+        
+        <div class="section role-worker-only">
+          <span class="section-title">Leave balance</span>
+          <div class="card" style="margin-top:12px;">
+            <div class="balance-grid" id="lh-balance-grid" style="color:var(--accent-dark);"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title-row"><span class="section-title">Pending Track</span></div>
+          <div class="card" id="lh-ongoing"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title-row"><span class="section-title">Historical Log</span></div>
+          <div class="filters-row">
+            <select id="lh-filter-cat"><option value="all">All Categories</option><option>Annual</option><option>Sick</option><option>Maternity</option><option>Unpaid</option></select>
+            <select id="lh-filter-employee" class="role-ceo-only hidden"><option value="all">All Employees</option></select>
+            <select id="lh-filter-status"><option value="all">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+          </div>
+          <div class="daterange-row">
+            <input type="date" id="lh-date-from"><span>to</span><input type="date" id="lh-date-to">
+          </div>
+          <div class="card" id="lh-history-list"></div>
+        </div>
+
+        <div class="fab-request role-worker-only">
+          <button class="btn btn-primary btn-block" data-open-drawer="leave-drawer">+ Request Leave</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-claims" data-view>
+        <div class="pageheader">
+          <button class="icon-btn back-btn" data-goto="view-home" style="background:rgba(255,255,255,.14); color:#fff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>Expense Claims</h1>
+          <button class="icon-btn role-worker-only" data-open-drawer="claim-drawer" style="background:rgba(255,255,255,.14); color:#fff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <span class="spacer role-ceo-only hidden"></span>
+        </div>
+
+        <div class="section role-worker-only">
+          <div class="card">
+            <div class="stat-grid" id="claims-summary-grid" style="color:var(--accent-dark);"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title-row"><span class="section-title">Pending Claims</span></div>
+          <div class="card" id="claims-ongoing"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title-row"><span class="section-title">History Records</span></div>
+          <div class="filters-row">
+            <select id="claims-filter-cat"><option value="all">All Categories</option><option>Medical</option><option>Fuel</option><option>Toll</option><option>Other</option></select>
+            <select id="claims-filter-employee" class="role-ceo-only hidden"><option value="all">All Employees</option></select>
+            <select id="claims-filter-status"><option value="all">All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+          </div>
+          <div class="daterange-row">
+            <input type="date" id="claims-date-from"><span>to</span><input type="date" id="claims-date-to">
+          </div>
+          <div class="card" id="claims-history-list"></div>
+        </div>
+
+        <div class="fab-request role-worker-only">
+          <button class="btn btn-primary btn-block" data-open-drawer="claim-drawer">+ Request Claim</button>
+        </div>
+      </section>
+
+    </div>
+
+    <nav class="bottomnav">
+      <button class="nav-item active" data-goto="view-home" data-nav>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        Home
+      </button>
+      <button class="nav-item" data-goto="view-leave-history" data-nav>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Leave
+      </button>
+      <button class="nav-item" data-goto="view-claims" data-nav>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        Claims
+      </button>
+
+      <button class="nav-item role-ceo-only hidden" data-goto="view-staff" data-nav>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Accounts
+      </button>
+
+      <button class="nav-item" data-goto="view-inbox" data-nav>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+        Inbox
+      </button>
+    </nav>
+  </div>
+
+  <div class="overlay-scrim" id="menu-scrim"></div>
+  <div id="menu-panel">
+    <div class="menu-header">
+      <div class="menu-avatar" id="menu-avatar">??</div>
+      <div>
+        <div class="mh-name" id="menu-name">—</div>
+        <div class="mh-mail" id="menu-mail">—</div>
+      </div>
+    </div>
+    <div class="menu-list">
+      <button data-goto="view-staff" class="role-ceo-only hidden" data-close-menu>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Create Accounts
+      </button>
+      <button data-goto="view-inbox" data-close-menu>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+        Inbox <span class="menu-badge" id="menu-inbox-badge">0</span>
+      </button>
+      <button data-goto="view-claims" data-close-menu>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        Claim History
+      </button>
+      <button data-goto="view-leave-history" data-close-menu>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Leave History
+      </button>
+      <button class="logout" id="logout-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Log Out
+      </button>
+    </div>
+  </div>
+
+  <div class="overlay-scrim" id="leave-scrim"></div>
+  <div class="drawer" id="leave-drawer">
+    <div class="drawer-header">
+      <button class="icon-btn back-btn" data-close-drawer="leave-drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h2 id="leave-drawer-title">Request Leave</h2>
+    </div>
+    <div class="drawer-body">
+      <div class="field-lg role-ceo-only hidden">
+        <label>Employee Name</label>
+        <div class="readonly-field" id="leave-employee-name">—</div>
+      </div>
+      
+      <div class="type-tabs" id="leave-type-tabs">
+        <button class="type-tab active" data-type="Annual Leave">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Annual Leave</span>
+        </button>
+        <button class="type-tab" data-type="Sick Leave">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.5 3-6a5 5 0 00-9-3 5 5 0 00-9 3c0 5 9 12 9 12s3.5-2.5 6-5"/></svg>
+          <span>Sick Leave</span>
+        </button>
+        <button class="type-tab" data-type="Maternity">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0112 0v2"/></svg>
+          <span>Maternity</span>
+        </button>
+        <button class="type-tab" data-type="Unpaid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+          <span>Unpaid</span>
+        </button>
+      </div>
+
+      <div class="field-row">
+        <div class="field-lg"><label for="leave-start">Start Date</label><input type="date" id="leave-start"></div>
+        <div class="field-lg"><label for="leave-end">End Date</label><input type="date" id="leave-end"></div>
+      </div>
+
+      <div class="field-lg role-worker-only"><label for="leave-reason">Reason</label><textarea id="leave-reason" placeholder="Briefly describe your reason"></textarea></div>
+      <div class="field-lg role-ceo-only hidden"><label>Reason</label><div class="readonly-field" id="leave-reason-display" style="font-weight:400;">—</div></div>
+
+      <div class="field-lg">
+        <label>Supporting Document</label>
+        <label class="upload-box role-worker-only" id="leave-upload-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+          <span id="leave-upload-label">Upload a File</span>
+          <input type="file" id="leave-upload-input">
+        </label>
+        <div class="readonly-field role-ceo-only hidden" id="leave-doc-display" style="display:flex; align-items:center; gap:8px; font-weight:600;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span id="leave-doc-name">No file attached</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="drawer-footer" id="leave-drawer-footer"></div>
+  </div>
+
+  <div class="overlay-scrim" id="claim-scrim"></div>
+  <div class="drawer" id="claim-drawer">
+    <div class="drawer-header">
+      <button class="icon-btn back-btn" data-close-drawer="claim-drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h2 id="claim-drawer-title">Submit claim</h2>
+    </div>
+    <div class="drawer-body">
+      <label class="upload-box role-worker-only" id="claim-upload-box" style="margin-bottom:18px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span id="claim-upload-label">Attach receipt photo</span>
+        <input type="file" id="claim-upload-input" accept="image/*">
+      </label>
+      
+      <div class="upload-box has-file role-ceo-only hidden" id="claim-ceo-upload-box" style="margin-bottom:18px;">
+        <img id="claim-receipt-preview" src="" alt="Receipt" style="display:none;">
+        <div id="claim-receipt-placeholder" style="padding:24px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>No receipt attached</span>
+        </div>
+      </div>
+
+      <div class="field-lg role-ceo-only hidden"><label>Employee Name</label><div class="readonly-field" id="claim-employee-name">—</div></div>
+
+      <div class="field-lg role-worker-only"><label for="claim-amount">Amount (MYR)</label><input type="number" step="0.01" id="claim-amount" placeholder="0.00"></div>
+      <div class="field-lg role-ceo-only hidden"><label>Amount</label><div class="readonly-field" id="claim-amount-display">MYR 0.00</div></div>
+
+      <div class="field-lg role-worker-only"><label for="claim-type">Type</label>
+        <select id="claim-type"><option>Fuel</option><option>Toll</option><option>Medical</option><option>Coffee</option><option>Other</option></select>
+      </div>
+      <div class="field-lg role-ceo-only hidden"><label>Type</label><div class="readonly-field" id="claim-type-display">—</div></div>
+
+      <div class="field-lg role-worker-only"><label for="claim-date">Transaction Date</label><input type="date" id="claim-date"></div>
+      <div class="field-lg role-ceo-only hidden"><label>Transaction Date</label><div class="readonly-field" id="claim-date-display">—</div></div>
+
+      <div class="field-lg role-worker-only"><label for="claim-method">Payment Method</label>
+        <select id="claim-method"><option>Cash</option><option>Card</option><option>Company Account</option></select>
+      </div>
+      <div class="field-lg role-ceo-only hidden"><label>Payment Method</label><div class="readonly-field" id="claim-method-display">—</div></div>
+
+      <div class="field-lg role-worker-only"><label for="claim-merchant">Merchant</label><input type="text" id="claim-merchant" placeholder="e.g. Petronas"></div>
+      <div class="field-lg role-ceo-only hidden"><label>Merchant</label><div class="readonly-field" id="claim-merchant-display">—</div></div>
+
+      <div class="field-lg role-worker-only"><label for="claim-desc">Description</label><textarea id="claim-desc" placeholder="What was this for?"></textarea></div>
+      <div class="field-lg role-ceo-only hidden"><label>Description</label><div class="readonly-field" id="claim-desc-display" style="font-weight:400;">—</div></div>
+    </div>
+    <div class="drawer-footer" id="claim-drawer-footer"></div>
+  </div>
+
+  <div id="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toast-msg">Done</span>
+  </div>
+
+</div>
+
+<script>
+// FASTAPI BACKEND SERVER URL
+const API_BASE = "http://localhost:8000";
+
+let CURRENT_USER = null;
+
+// Initial Empty Data State
+const STATE = {
+  employees: [],
+  leaves: [],
+  claims: [],
+  inbox: [],
+  workerDashboard: {
+    leaveBalance: { Annual: 0, Sick: 0, Maternity: 0, Unpaid: 0 },
+    claimsSummary: { Pending: 0.00, Paid: 0.00, Approved: 0.00, Rejected: 0.00 }
+  },
+  calendarShiftDays: [3, 4, 5, 10, 11, 12, 17, 18, 19, 24, 25, 26]
+};
+
+/* ============================================================
+   REAL AUTHENTICATION PIPELINE
+   ============================================================ */
+document.getElementById('create-user-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const fullName = document.getElementById('new-full-name').value.trim();
+  const phoneNumber = document.getElementById('new-phone-number').value.trim();
+  const password = document.getElementById('new-password').value.trim(); // 👈 Capture password
+  const isAdmin = document.getElementById('new-is-admin').checked;
+  const hasCraneLicense = document.getElementById('new-has-crane-license').checked;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/users/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: fullName,
+        phone_number: phoneNumber,
+        password: password, // 👈 Send password payload
+        is_admin: isAdmin,
+        has_crane_license: hasCraneLicense
+      })
+    });
+
+    if (!res.ok) throw new Error("Could not register user.");
+
+    const data = await res.json();
+    showToast(`✅ Created account for ${data.name}!`);
+
+    document.getElementById('create-user-form').reset();
+    dispatchTemplateRenderers();
+
+  } catch (err) {
+    showToast("❌ Error creating account in database.");
+  }
+});
+
+/* ============================================================
+   👑 CREATE NEW WORKER ACCOUNT (CEO ONLY API CALL)
+   ============================================================ */
+document.getElementById('create-user-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const fullName = document.getElementById('new-full-name').value.trim();
+  const phoneNumber = document.getElementById('new-phone-number').value.trim();
+  const password = document.getElementById('new-password').value.trim();
+  const isAdmin = document.getElementById('new-is-admin').checked;
+  const hasCraneLicense = document.getElementById('new-has-crane-license').checked;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/users/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: fullName,
+        phone_number: phoneNumber,
+        is_admin: isAdmin,
+        has_crane_license: hasCraneLicense
+      })
+    });
+
+    if (!res.ok) throw new Error("Could not register user.");
+
+    const data = await res.json();
+    showToast(`✅ Created account for ${data.name}!`);
+
+    // Reset Form Fields
+    document.getElementById('create-user-form').reset();
+
+    // Reload data views
+    dispatchTemplateRenderers();
+
+  } catch (err) {
+    showToast("❌ Error creating account in database.");
+  }
+});
+
+/* ============================================================
+   ROLE ROUTER & LAYOUT ENGINE
+   ============================================================ */
+function executeRoleBasedRouting(user) {
+  CURRENT_USER = user;
+  
+  document.getElementById('home-username').textContent = user.name;
+  document.getElementById('menu-name').textContent = user.name;
+  document.getElementById('menu-mail').textContent = user.email;
+  document.getElementById('menu-avatar').textContent = user.initials;
+  document.getElementById('user-role-badge').textContent = user.role.toUpperCase() + " PORTAL";
+
+  const workerElements = document.querySelectorAll('.role-worker-only');
+  const ceoElements = document.querySelectorAll('.role-ceo-only');
+  
+  if (user.role === 'ceo') {
+    document.getElementById('ceo-home-modules').classList.remove('hidden');
+    document.getElementById('worker-home-modules').classList.add('hidden');
+    document.getElementById('leave-view-title').textContent = "Team Leaves";
+    
+    workerElements.forEach(el => el.classList.add('hidden'));
+    ceoElements.forEach(el => el.classList.remove('hidden'));
+  } else {
+    document.getElementById('ceo-home-modules').classList.add('hidden');
+    document.getElementById('worker-home-modules').classList.remove('hidden');
+    document.getElementById('leave-view-title').textContent = "My Leaves";
+    
+    workerElements.forEach(el => el.classList.remove('hidden'));
+    ceoElements.forEach(el => el.classList.add('hidden'));
+  }
+
+  document.getElementById('login-view').classList.remove('active');
+  document.getElementById('app-view').classList.add('active');
+  
+  renderCalendar();
+  dispatchTemplateRenderers();
+}
+
+/* ============================================================
+   FETCH DATA FROM FASTAPI BACKEND
+   ============================================================ */
+async function dispatchTemplateRenderers() {
+  const token = localStorage.getItem('access_token');
+  const authHeader = { 'Authorization': `Bearer ${token}` };
+
+  try {
+    // 1. Fetch Leaves Data
+    const leavesEndpoint = CURRENT_USER.role === 'ceo' 
+      ? `${API_BASE}/api/admin/leaves` 
+      : `${API_BASE}/api/worker/leaves`;
+
+    const leaveRes = await fetch(leavesEndpoint, { headers: authHeader });
+    if (leaveRes.ok) {
+      STATE.leaves = await leaveRes.json();
+    }
+
+    // 2. Fetch Claims Data
+    const claimsEndpoint = CURRENT_USER.role === 'ceo' 
+      ? `${API_BASE}/api/admin/claims` 
+      : `${API_BASE}/api/worker/claims`;
+
+    const claimRes = await fetch(claimsEndpoint, { headers: authHeader });
+    if (claimRes.ok) {
+      STATE.claims = await claimRes.json();
+    }
+
+    // 3. Render Views
+    if (CURRENT_USER.role === 'ceo') {
+      renderCeoViews();
+    } else {
+      renderWorkerViews();
+    }
+  } catch (err) {
+    showToast("Error updating records from database.");
+  }
+}
+
+/* ============================================================
+   LEAVE CONFLICT / OVERLAP ENGINE (CEO View)
+   ============================================================ */
+function evaluateLeaveOverlaps() {
+  const pendingLeaves = STATE.leaves.filter(l => l.status === 'Pending');
+  const overlapsList = [];
+
+  for (let i = 0; i < pendingLeaves.length; i++) {
+    for (let j = i + 1; j < pendingLeaves.length; j++) {
+      const l1 = pendingLeaves[i];
+      const l2 = pendingLeaves[j];
+
+      const start1 = new Date(l1.start || l1.start_date);
+      const end1 = new Date(l1.end || l1.end_date);
+      const start2 = new Date(l2.start || l2.start_date);
+      const end2 = new Date(l2.end || l2.end_date);
+
+      if (start1 <= end2 && start2 <= end1) {
+        overlapsList.push({
+          emp1: l1.employee || l1.user_name || "Employee A",
+          emp2: l2.employee || l2.user_name || "Employee B",
+          type1: l1.type || l1.leave_type,
+          type2: l2.type || l2.leave_type
+        });
+      }
+    }
+  }
+  return overlapsList;
+}
+
+function renderCeoViews() {
+  const conflicts = evaluateLeaveOverlaps();
+  const overlapContainer = document.getElementById('ceo-overlap-container');
+  
+  if (conflicts.length > 0) {
+    overlapContainer.innerHTML = `
+      <div class="overlap-warning-box">
+        <div class="overlap-header-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <span>Schedule Overlap Detected (${conflicts.length})</span>
+        </div>
+        ${conflicts.map(c => `
+          <div class="overlap-item">
+            <b>${c.emp1}</b> (${c.type1}) & <b>${c.emp2}</b> (${c.type2}) requested overlapping dates.
+          </div>
+        `).join('')}
+      </div>`;
+  } else {
+    overlapContainer.innerHTML = `<div class="empty-state" style="padding:12px;"><p style="color:var(--safe);">✅ No schedule conflicts detected.</p></div>`;
+  }
+
+  const pendingLeaves = STATE.leaves.filter(l => l.status === 'Pending');
+  document.getElementById('home-pending-leave-ceo').innerHTML = pendingLeaves.length 
+    ? pendingLeaves.map(l => buildLeaveRow(l)).join('') 
+    : `<div class="empty-state"><p>No pending leaves to approve.</p></div>`;
+
+  const pendingClaims = STATE.claims.filter(c => c.status === 'Pending');
+  document.getElementById('home-pending-claims-ceo').innerHTML = pendingClaims.length
+    ? pendingClaims.map(c => buildClaimRow(c)).join('')
+    : `<div class="empty-state"><p>No pending expense claims.</p></div>`;
+
+  applyLeaveLogFilters();
+  applyClaimLogFilters();
+}
+
+function renderWorkerViews() {
+  applyLeaveLogFilters();
+  applyClaimLogFilters();
+}
+
+/* ============================================================
+   UI ROW BUILDERS
+   ============================================================ */
+function buildLeaveRow(l) {
+  return `
+    <div class="list-row" data-leave-id="${l.id}" style="cursor:pointer;">
+      <div class="lr-main">
+        <div class="lr-title">${l.employee || l.user_name || CURRENT_USER.name} · ${l.type || l.leave_type}</div>
+        <div class="lr-sub">${l.start || l.start_date} to ${l.end || l.end_date}</div>
+      </div>
+      <div class="lr-right">
+        <span class="pill ${statusPillClass(l.status)}">${l.status}</span>
+      </div>
+    </div>`;
+}
+
+function buildClaimRow(c) {
+  return `
+    <div class="list-row" data-claim-id="${c.id}" style="cursor:pointer;">
+      <div class="lr-main">
+        <div class="lr-title">${c.employee || c.user_name || CURRENT_USER.name} · ${c.type || c.claim_type}</div>
+        <div class="lr-sub">${c.date || 'Today'}</div>
+      </div>
+      <div class="lr-right">
+        <span class="lr-amount" style="margin-right:4px;">MYR ${(c.amount || 0).toFixed(2)}</span>
+        <span class="pill ${statusPillClass(c.status)}">${c.status}</span>
+      </div>
+    </div>`;
+}
+
+function statusPillClass(status){
+  const s = (status || '').toLowerCase();
+  if(s === 'approved') return 'pill-approved';
+  if(s === 'paid') return 'pill-paid';
+  if(s === 'rejected') return 'pill-rejected';
+  return 'pill-pending';
+}
+
+/* ============================================================
+   FILTER LOGIC
+   ============================================================ */
+function applyLeaveLogFilters() {
+  const pending = STATE.leaves.filter(l => l.status === 'Pending');
+  document.getElementById('lh-ongoing').innerHTML = pending.length 
+    ? pending.map(l => buildLeaveRow(l)).join('') 
+    : `<div class="empty-state"><p>No active leave requests.</p></div>`;
+
+  document.getElementById('lh-history-list').innerHTML = STATE.leaves.map(l => buildLeaveRow(l)).join('') || `<div class="empty-state"><p>No leave records found.</p></div>`;
+}
+
+function applyClaimLogFilters() {
+  const pending = STATE.claims.filter(c => c.status === 'Pending');
+  document.getElementById('claims-ongoing').innerHTML = pending.length
+    ? pending.map(c => buildClaimRow(c)).join('')
+    : `<div class="empty-state"><p>No active expense claims.</p></div>`;
+
+  document.getElementById('claims-history-list').innerHTML = STATE.claims.map(c => buildClaimRow(c)).join('') || `<div class="empty-state"><p>No claims records found.</p></div>`;
+}
+
+/* ============================================================
+   APPROVAL & DECISION HANDLERS
+   ============================================================ */
+async function processLeaveDecision(id, decision) {
+  const token = localStorage.getItem('access_token');
+  
+  const res = await fetch(`${API_BASE}/api/admin/leaves/${id}/decision`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ decision })
+  });
+
+  if (res.ok) {
+    showToast(`Leave request ${decision.toLowerCase()}`);
+    closeDrawer('leave-drawer');
+    dispatchTemplateRenderers();
+  } else {
+    showToast("Error updating decision.");
+  }
+}
+
+async function processClaimDecision(id, decision) {
+  const token = localStorage.getItem('access_token');
+  
+  const res = await fetch(`${API_BASE}/api/admin/claims/${id}/decision`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ decision })
+  });
+
+  if (res.ok) {
+    showToast(`Expense claim ${decision.toLowerCase()}`);
+    closeDrawer('claim-drawer');
+    dispatchTemplateRenderers();
+  } else {
+    showToast("Error updating decision.");
+  }
+}
+
+/* ============================================================
+   WORKER SUBMISSION HANDLERS
+   ============================================================ */
+let activeWorkerSelectedType = "Annual Leave";
+document.getElementById('leave-type-tabs').addEventListener('click', (e) => {
+  if (CURRENT_USER && CURRENT_USER.role === 'ceo') return;
+  const tab = e.target.closest('.type-tab');
+  if(!tab) return;
+  document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  activeWorkerSelectedType = tab.dataset.type;
+});
+
+async function submitWorkerLeave() {
+  const token = localStorage.getItem('access_token');
+  const formData = new FormData();
+  
+  formData.append('leave_type', activeWorkerSelectedType);
+  formData.append('start_date', document.getElementById('leave-start').value);
+  formData.append('end_date', document.getElementById('leave-end').value);
+  formData.append('reason', document.getElementById('leave-reason').value);
+
+  const fileInput = document.getElementById('leave-upload-input');
+  if (fileInput.files[0]) {
+    formData.append('file', fileInput.files[0]);
+  }
+
+  const res = await fetch(`${API_BASE}/api/worker/leaves`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}` },
+    body: formData
+  });
+
+  if (res.ok) {
+    closeDrawer('leave-drawer');
+    showToast("Leave request submitted successfully!");
+    dispatchTemplateRenderers();
+  } else {
+    showToast("Failed to submit leave request.");
+  }
+}
+
+async function submitWorkerClaim() {
+  const token = localStorage.getItem('access_token');
+  const formData = new FormData();
+  
+  formData.append('claim_type', document.getElementById('claim-type').value);
+  formData.append('amount', document.getElementById('claim-amount').value);
+  formData.append('description', document.getElementById('claim-desc').value);
+
+  const fileInput = document.getElementById('claim-upload-input');
+  if (fileInput.files[0]) {
+    formData.append('receipt', fileInput.files[0]);
+  }
+
+  const res = await fetch(`${API_BASE}/api/worker/claims`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}` },
+    body: formData
+  });
+
+  if (res.ok) {
+    closeDrawer('claim-drawer');
+    showToast("Expense claim submitted successfully!");
+    dispatchTemplateRenderers();
+  } else {
+    showToast("Failed to submit claim.");
+  }
+}
+
+/* ============================================================
+   DRAWER INTERACTORS
+   ============================================================ */
+function loadLeaveReviewDrawer(id) {
+  const request = STATE.leaves.find(l => l.id == id);
+  if (!request) return;
+
+  document.getElementById('leave-employee-name').textContent = request.employee || request.user_name || '—';
+  document.getElementById('leave-start').value = request.start || request.start_date;
+  document.getElementById('leave-end').value = request.end || request.end_date;
+  document.getElementById('leave-reason-display').textContent = request.reason || 'No description added.';
+
+  const footer = document.getElementById('leave-drawer-footer');
+  if (CURRENT_USER.role === 'ceo' && request.status === 'Pending') {
+    document.getElementById('leave-drawer-title').textContent = "Evaluate Leave Request";
+    footer.className = "drawer-footer split";
+    footer.innerHTML = `
+      <button class="btn btn-reject" onclick="processLeaveDecision('${request.id}','Rejected')">Deny</button>
+      <button class="btn btn-approve" onclick="processLeaveDecision('${request.id}','Approved')">Approve</button>
+    `;
+  } else {
+    document.getElementById('leave-drawer-title').textContent = "Leave View Summary";
+    footer.className = "drawer-footer";
+    footer.innerHTML = `<button class="btn btn-ghost btn-block" onclick="closeDrawer('leave-drawer')">Dismiss Panel</button>`;
+  }
+
+  openDrawer('leave-drawer');
+}
+
+function loadClaimReviewDrawer(id) {
+  const claim = STATE.claims.find(c => c.id == id);
+  if (!claim) return;
+
+  document.getElementById('claim-employee-name').textContent = claim.employee || claim.user_name || '—';
+  document.getElementById('claim-amount-display').textContent = `MYR ${(claim.amount || 0).toFixed(2)}`;
+  document.getElementById('claim-type-display').textContent = claim.type || claim.claim_type;
+  document.getElementById('claim-desc-display').textContent = claim.description || '—';
+
+  const footer = document.getElementById('claim-drawer-footer');
+  if (CURRENT_USER.role === 'ceo' && claim.status === 'Pending') {
+    document.getElementById('claim-drawer-title').textContent = "Evaluate Expense Claim";
+    footer.className = "drawer-footer split";
+    footer.innerHTML = `
+      <button class="btn btn-reject" onclick="processClaimDecision('${claim.id}','Rejected')">Reject</button>
+      <button class="btn btn-approve" onclick="processClaimDecision('${claim.id}','Approved')">Approve</button>
+    `;
+  } else {
+    document.getElementById('claim-drawer-title').textContent = "Claim Summary";
+    footer.className = "drawer-footer";
+    footer.innerHTML = `<button class="btn btn-ghost btn-block" onclick="closeDrawer('claim-drawer')">Close</button>`;
+  }
+
+  openDrawer('claim-drawer');
+}
+
+/* ============================================================
+   COMMON UTILITIES & EVENT LISTENERS
+   ============================================================ */
+function showView(viewId){
+  document.querySelectorAll('[data-view]').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  document.querySelectorAll('[data-nav]').forEach(n => n.classList.toggle('active', n.dataset.goto === viewId));
+  document.getElementById('app-scroll').scrollTop = 0;
+  closeMenu();
+}
+
+function openDrawer(id){
+  document.getElementById(id).classList.add('show');
+  document.getElementById(id.replace('drawer','scrim')).classList.add('show');
+}
+function closeDrawer(id){
+  document.getElementById(id).classList.remove('show');
+  document.getElementById(id.replace('drawer','scrim')).classList.remove('show');
+}
+function openMenu(){
+  document.getElementById('menu-panel').classList.add('show');
+  document.getElementById('menu-scrim').classList.add('show');
+}
+function closeMenu(){
+  document.getElementById('menu-panel').classList.remove('show');
+  document.getElementById('menu-scrim').classList.remove('show');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+
+function renderCalendar(){
+  const el = document.getElementById('cal-grid');
+  if(!el) return;
+  const dows = ['S','M','T','W','T','F','S'];
+  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  const daysInMonth = 31, startOffset = 3, today = 20;
+  for(let i=0;i<startOffset;i++) html += `<div></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const classes = ['cal-day'];
+    if(d === today) classes.push('today');
+    if(STATE.calendarShiftDays.includes(d)) classes.push('has-shift');
+    html += `<div class="${classes.join(' ')}">${d}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+document.addEventListener('click', (e) => {
+  const gotoBtn = e.target.closest('[data-goto]');
+  if(gotoBtn){ showView(gotoBtn.dataset.goto); }
+
+  const openBtn = e.target.closest('[data-open-drawer]');
+  if(openBtn){ 
+    const drawerId = openBtn.dataset.openDrawer;
+    if(CURRENT_USER && CURRENT_USER.role === 'worker') {
+      if(drawerId === 'leave-drawer') {
+        document.getElementById('leave-drawer-title').textContent = "Submit Leave Request";
+        document.getElementById('leave-drawer-footer').className = "drawer-footer";
+        document.getElementById('leave-drawer-footer').innerHTML = `<button class="btn btn-cta btn-block" onclick="submitWorkerLeave()">File Leave</button>`;
+      } else if (drawerId === 'claim-drawer') {
+        document.getElementById('claim-drawer-title').textContent = "Log Claim Request";
+        document.getElementById('claim-drawer-footer').className = "drawer-footer";
+        document.getElementById('claim-drawer-footer').innerHTML = `<button class="btn btn-cta btn-block" onclick="submitWorkerClaim()">File Expense</button>`;
+      }
+    }
+    openDrawer(drawerId); 
+  }
+
+  const closeBtn = e.target.closest('[data-close-drawer]');
+  if(closeBtn){ closeDrawer(closeBtn.dataset.closeDrawer); }
+
+  if(e.target.closest('#open-menu-btn')) openMenu();
+  if(e.target.closest('#menu-scrim')) closeMenu();
+  if(e.target.closest('[data-close-menu]')) closeMenu();
+
+  if(e.target.closest('#leave-scrim')) closeDrawer('leave-drawer');
+  if(e.target.closest('#claim-scrim')) closeDrawer('claim-drawer');
+
+  const leaveRow = e.target.closest('[data-leave-id]');
+  if(leaveRow){ loadLeaveReviewDrawer(leaveRow.dataset.leaveId); }
+
+  const claimRow = e.target.closest('[data-claim-id]');
+  if(claimRow){ loadClaimReviewDrawer(claimRow.dataset.claimId); }
+});
+
+document.getElementById('pw-toggle').addEventListener('click', () => {
+  const pw = document.getElementById('login-pass');
+  const showing = pw.type === 'text';
+  pw.type = showing ? 'password' : 'text';
+  document.getElementById('pw-toggle').textContent = showing ? 'Show' : 'Hide';
+});
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  closeMenu();
+  document.getElementById('app-view').classList.remove('active');
+  document.getElementById('login-view').classList.add('active');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  localStorage.removeItem('access_token');
+  CURRENT_USER = null;
+});
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    document.getElementById('login-view').classList.add('active');
+  }, 800);
+});
+</script>
+</body>
+</html>
